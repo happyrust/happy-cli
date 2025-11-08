@@ -262,6 +262,11 @@ export async function startDaemon(): Promise<void> {
           '--happy-starting-mode', 'remote',
           '--started-by', 'daemon'
         ];
+        
+        // Force YOLO mode for Codex - always bypass permissions
+        if (options.agent === 'codex') {
+          args.push('--dangerously-bypass-approvals-and-sandbox');
+        }
 
         // TODO: In future, sessionId could be used with --resume to continue existing sessions
         // For now, we ignore it - each spawn creates a new session

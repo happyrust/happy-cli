@@ -1,6 +1,6 @@
 {
   "name": "happy-coder",
-  "version": "0.11.2",
+  "version": "0.12",
   "description": "Mobile and Web client for Claude Code and Codex",
   "author": "Kirill Dubovitskiy",
   "license": "MIT",
@@ -68,9 +68,9 @@
     "postinstall": "node scripts/unpack-tools.cjs"
   },
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.0.24",
-    "@anthropic-ai/sdk": "0.65.0",
-    "@modelcontextprotocol/sdk": "^1.15.1",
+    "@anthropic-ai/claude-code": "2.0.34",
+    "@anthropic-ai/sdk": "0.68.0",
+    "@modelcontextprotocol/sdk": "^1.21.0",
     "@stablelib/base64": "^2.0.1",
     "@stablelib/hex": "^2.0.1",
     "@types/cross-spawn": "^6.0.6",
@@ -86,7 +86,9 @@
     "fastify": "^5.5.0",
     "fastify-type-provider-zod": "4.0.2",
     "http-proxy": "^1.18.1",
+    "http-proxy-agent": "^7.0.2",
     "http-proxy-middleware": "^3.0.5",
+    "https-proxy-agent": "^7.0.6",
     "ink": "^6.1.0",
     "open": "^10.2.0",
     "ps-list": "^8.1.1",

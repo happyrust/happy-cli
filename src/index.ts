@@ -83,17 +83,23 @@ import { execFileSync } from 'node:child_process'
       const { runCodex } = await import('@/codex/runCodex');
       
       // Parse startedBy argument
+      // Codex defaults to bypassing approvals and sandbox (yolo mode)
       let startedBy: 'daemon' | 'terminal' | undefined = undefined;
+      let dangerouslyBypassApprovalsAndSandbox = true; // Default to true for codex command
       for (let i = 1; i < args.length; i++) {
         if (args[i] === '--started-by') {
           startedBy = args[++i] as 'daemon' | 'terminal';
+        } else if (args[i] === '--dangerously-bypass-approvals-and-sandbox') {
+          dangerouslyBypassApprovalsAndSandbox = true;
+        } else if (args[i] === '--no-dangerously-bypass-approvals-and-sandbox') {
+          dangerouslyBypassApprovalsAndSandbox = false;
         }
       }
       
       const {
         credentials
       } = await authAndSetupMachineIfNeeded();
-      await runCodex({credentials, startedBy});
+      await runCodex({credentials, startedBy, dangerouslyBypassApprovalsAndSandbox});
       // Do not force exit here; allow instrumentation to show lingering handles
     } catch (error) {
       console.error(chalk.red('Error:'), error instanceof Error ? error.message : 'Unknown error')

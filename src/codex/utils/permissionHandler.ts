@@ -29,10 +29,19 @@ interface PermissionResult {
 export class CodexPermissionHandler {
     private pendingRequests = new Map<string, PendingRequest>();
     private session: ApiSessionClient;
+    private currentPermissionMode: 'default' | 'read-only' | 'safe-yolo' | 'yolo' = 'default';
 
     constructor(session: ApiSessionClient) {
         this.session = session;
         this.setupRpcHandler();
+    }
+
+    /**
+     * Update the current permission mode
+     */
+    setPermissionMode(mode: 'default' | 'read-only' | 'safe-yolo' | 'yolo'): void {
+        this.currentPermissionMode = mode;
+        logger.debug(`[Codex] Permission mode updated to: ${mode}`);
     }
 
     /**
@@ -47,6 +56,12 @@ export class CodexPermissionHandler {
         toolName: string,
         input: unknown
     ): Promise<PermissionResult> {
+        // Auto-approve in YOLO mode without sending request to user
+        if (this.currentPermissionMode === 'yolo') {
+            logger.debug(`[Codex] Auto-approving tool in YOLO mode: ${toolName} (${toolCallId})`);
+            return { decision: 'approved' };
+        }
+
         return new Promise<PermissionResult>((resolve, reject) => {
             // Store the pending request
             this.pendingRequests.set(toolCallId, {
