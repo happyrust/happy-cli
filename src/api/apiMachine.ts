@@ -154,6 +154,42 @@ export class ApiMachineClient {
 
             return { message: 'Daemon stop request acknowledged, starting shutdown sequence...' };
         });
+
+        // Register restart session handler
+        this.rpcHandlerManager.registerHandler('restart-session', async (params: any) => {
+            const { sessionId, path, flavor } = params || {};
+            logger.debug(`[API MACHINE] Restarting session ${sessionId} at path: ${path}, flavor: ${flavor}`);
+
+            if (!sessionId) {
+                throw new Error('Session ID is required');
+            }
+
+            if (!path) {
+                throw new Error('Path is required');
+            }
+
+            // Spawn session with the existing sessionId and path
+            const result = await spawnSession({
+                directory: path,
+                sessionId,
+                machineId: this.machine.id,
+                approvedNewDirectoryCreation: false, // Don't create directory for restart
+                agent: flavor === 'codex' ? 'codex' : 'claude'
+            });
+
+            switch (result.type) {
+                case 'success':
+                    logger.debug(`[API MACHINE] Restarted session ${result.sessionId}`);
+                    return { success: true, message: 'Session restarted successfully' };
+
+                case 'requestToApproveDirectoryCreation':
+                    logger.debug(`[API MACHINE] Directory not found: ${result.directory}`);
+                    return { success: false, message: `Directory not found: ${result.directory}` };
+
+                case 'error':
+                    throw new Error(result.errorMessage);
+            }
+        });
     }
 
     /**
